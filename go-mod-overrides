@@ -1,16 +1,1 @@
-# golang.org/x/net: CVE-2026-97032, CVE-2026-78659, CVE-2026-78663, CVE-2026-78669.
-# Drop once upstream requires golang.org/x/net >= v0.60.0
-# Added by the central override in image-build-approver
--replace golang.org/x/net=golang.org/x/net@v0.60.0
-
-# google.golang.org/grpc: CVE-2026-84304, CVE-2026-84445 (HIGH), CVE-2026-84303 (MEDIUM); bump to v1.83.2.
-# Drop once upstream requires google.golang.org/grpc >= v1.83.2.
--replace google.golang.org/grpc=google.golang.org/grpc@v1.83.2
-
-# golang.org/x/text: CVE-2026-56852 (infinite loop on invalid input).
-# Drop once upstream requires golang.org/x/text >= v0.39.0.
--replace golang.org/x/text=golang.org/x/text@v0.41.0
-
-# github.com/google/cel-go: GHSA-gcjh-h69q-9w9g (JSON private fields exposed via NativeTypes/ParseStructTag).
-# Drop once upstream requires github.com/google/cel-go >= v0.29.0.
--replace github.com/google/cel-go=github.com/google/cel-go@v0.29.0
+# No overrides needed at this time
