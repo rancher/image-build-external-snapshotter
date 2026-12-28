@@ -6,10 +6,8 @@ FROM --platform=$BUILDPLATFORM rancher/mirrored-tonistiigi-xx:1.6.1 AS xx
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS base-builder
 # copy xx scripts to your build stage
 COPY --from=xx / /
-RUN apk add file make git clang lld patch
+RUN apk add file make git patch
 ARG TARGETPLATFORM
-RUN set -x && \
-    xx-apk --no-cache add musl-dev gcc lld 
 
 # Build the two snapshot binaries
 FROM base-builder AS builder
@@ -23,15 +21,13 @@ COPY go-mod-overrides ./go-mod-overrides
 RUN go-mod-replacer -local ./go-mod-overrides
 # cross-compilation setup
 ARG TARGETARCH
-ENV GO_LDFLAGS="-X ${PKG}/version.Version=${TAG}"
+ENV GO_LDFLAGS="-s -X ${PKG}/version.Version=${TAG}"
 RUN xx-go --wrap && \
-    go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/csi-snapshotter" ./cmd/csi-snapshotter &&\
-    go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/snapshot-controller" ./cmd/snapshot-controller
+    GOFIPS140=v1.26.0 go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/csi-snapshotter" ./cmd/csi-snapshotter && \
+    GOFIPS140=v1.26.0 go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/snapshot-controller" ./cmd/snapshot-controller
 
 RUN xx-verify --static /csi-snapshotter /snapshot-controller
-RUN if [ "$(xx-info arch)" = "amd64" ]; then \
-        go-assert-boring.sh /csi-snapshotter /snapshot-controller; \
-    fi
+RUN go-assert-fips.sh /csi-snapshotter /snapshot-controller
 
 # Labels copied from upstream images
 FROM scratch AS snapshot-controller
