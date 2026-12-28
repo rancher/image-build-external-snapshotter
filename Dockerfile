@@ -21,7 +21,7 @@ COPY go-mod-overrides ./go-mod-overrides
 RUN go-mod-replacer -local ./go-mod-overrides
 # cross-compilation setup
 ARG TARGETARCH
-ENV GO_LDFLAGS="-s -X ${PKG}/version.Version=${TAG}"
+ENV GO_LDFLAGS="-s -X main.version=${TAG}"
 RUN xx-go --wrap && \
     GOFIPS140=v1.26.0 go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/csi-snapshotter" ./cmd/csi-snapshotter && \
     GOFIPS140=v1.26.0 go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/snapshot-controller" ./cmd/snapshot-controller
